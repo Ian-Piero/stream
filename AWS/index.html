@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Transmisión en Vivo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- HLS -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+  body {
+    margin: 0;
+    background: #0b0b0b;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+  }
+
+  header {
+    background: #111;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #ff0000;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .live {
+    color: white;
+    background: red;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-radius: 5px;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+
+  main {
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+  }
+
+  .player {
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+  }
+
+  video {
+    width: 100%;
+    border-radius: 10px;
+    background: black;
+  }
+
+  .status {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 14px;
+    color: #ccc;
+  }
+
+<footer>
+  Transmisión en tiempo real | RTMP → HLS | AWS
+</footer>
+
+<script>
+  const video = document.getElementById('video');
+  const status = document.getElementById('status');
+  const streamUrl = "/transmision/hls/cam1.m3u8";
+
+  if (Hls.isSupported()) {
+    const hls = new Hls();
+    hls.loadSource(streamUrl);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      status.textContent = "🔴 Transmisión activa";
+      video.play();
+    });
+
+    hls.on(Hls.Events.ERROR, () => {
+      status.textContent = "⚠️ Esperando señal...";
+    });
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = streamUrl;
+    video.addEventListener('loadedmetadata', () => {
+      status.textContent = "🔴 Transmisión activa";
+      video.play();
+    });
+  } else {
+    status.textContent = "❌ Tu navegador no soporta HLS";
+  }
+</script>
+
+</body>
+</html>
